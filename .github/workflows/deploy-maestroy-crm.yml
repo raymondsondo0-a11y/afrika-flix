@@ -1,0 +1,27 @@
+name: Replace Maestroy website with Dodoma Furniture CRM
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-crm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout CRM source
+        uses: actions/checkout@v4
+
+      - name: Deploy CRM to Maestroy document root
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ftpupload.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/maestroy.kesug.com/
+          local-dir: ./crm/
+          protocol: ftp
+          port: 21
+          dangerous-clean-slate: true
+          exclude: |
+            **/.git*
+            **/.github/**
+            **/database.sql
