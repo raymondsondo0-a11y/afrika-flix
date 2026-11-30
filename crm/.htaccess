@@ -1,5 +1,5 @@
 Options -Indexes
-<FilesMatch "^(config\.php|database\.sql)$">
+<FilesMatch "^(config\.php|config\.local\.php|database\.sql)$">
   Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
