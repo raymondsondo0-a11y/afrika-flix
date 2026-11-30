@@ -1,0 +1,17 @@
+<?php
+require_once 'includes/functions.php';require_once 'includes/auth.php';require_login();refresh_all_segments($conn);
+$total=(int)$conn->query('SELECT COUNT(*) n FROM customers')->fetch_assoc()['n'];
+$sales=(float)$conn->query('SELECT COALESCE(SUM(price),0) n FROM purchases')->fetch_assoc()['n'];
+$pending=(int)$conn->query("SELECT COUNT(*) n FROM followups WHERE status='Pending' AND followup_date=CURDATE()")->fetch_assoc()['n'];
+$vip=(int)$conn->query("SELECT COUNT(*) n FROM customers WHERE segment='VIP'")->fetch_assoc()['n'];
+$due=$conn->query("SELECT f.*,c.full_name,c.phone FROM followups f JOIN customers c ON c.id=f.customer_id WHERE f.status='Pending' AND f.followup_date<=CURDATE() ORDER BY f.followup_date LIMIT 8");
+$top=$conn->query("SELECT c.id,c.full_name,c.segment,COALESCE(SUM(p.price),0) spend FROM customers c LEFT JOIN purchases p ON p.customer_id=c.id GROUP BY c.id ORDER BY spend DESC LIMIT 5");
+$monthly=$conn->query("SELECT DATE_FORMAT(purchase_date,'%b %Y') label,DATE_FORMAT(purchase_date,'%Y-%m') ym,SUM(price) total FROM purchases WHERE purchase_date>=DATE_SUB(CURDATE(),INTERVAL 6 MONTH) GROUP BY ym,label ORDER BY ym");
+$labels=[];$values=[];while($m=$monthly->fetch_assoc()){$labels[]=$m['label'];$values[]=(float)$m['total'];}
+$pageTitle='Dashboard';require 'includes/header.php';?>
+<div class="page-heading"><div><h1>Dashboard</h1><div class="subtext">Your furniture shop relationship overview.</div></div><a class="btn btn-primary" href="add_customer.php">+ Add customer</a></div>
+<div class="row g-3 mb-4">
+<?php foreach([['Total customers',$total,'♙'],['Total sales',money($sales),'▣'],['Pending follow-ups today',$pending,'◷'],['VIP customers',$vip,'★']] as $s):?><div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><span class="stat-label"><?=e($s[0])?></span><span class="stat-icon"><?=$s[2]?></span></div><div class="stat-value"><?=e($s[1])?></div></div></div><?php endforeach;?>
+</div><div class="row g-3"><div class="col-xl-7"><div class="panel"><h2>Follow-ups due today / overdue</h2><div class="table-responsive"><table class="table"><thead><tr><th>Customer</th><th>Follow-up</th><th>Date</th><th>Status</th></tr></thead><tbody><?php if(!$due->num_rows):?><tr><td colspan="4" class="text-muted">No pending follow-ups due.</td></tr><?php endif;while($f=$due->fetch_assoc()):?><tr class="<?=$f['followup_date']<date('Y-m-d')?'overdue-row':''?>"><td><a class="muted-link fw-semibold" href="customer_profile.php?id=<?=$f['customer_id']?>"><?=e($f['full_name'])?></a></td><td><?=e($f['message'])?></td><td><?=e($f['followup_date'])?></td><td><span class="badge text-bg-<?=$f['followup_date']<date('Y-m-d')?'danger':'warning'?>"><?=$f['followup_date']<date('Y-m-d')?'Overdue':'Pending'?></span></td></tr><?php endwhile;?></tbody></table></div></div></div>
+<div class="col-xl-5"><div class="panel mb-3"><h2>Top 5 customers by lifetime spend</h2><?php while($t=$top->fetch_assoc()):?><div class="d-flex justify-content-between border-bottom py-2"><div><a class="muted-link fw-semibold" href="customer_profile.php?id=<?=$t['id']?>"><?=e($t['full_name'])?></a><div class="small text-muted"><?=e($t['segment'])?></div></div><strong><?=money($t['spend'])?></strong></div><?php endwhile;?></div><div class="panel"><h2>Sales trend</h2><canvas id="salesChart" height="170"></canvas></div></div></div>
+<script>window.crmSales={labels:<?=json_encode($labels)?>,values:<?=json_encode($values)?>};</script><?php require 'includes/footer.php';
