@@ -1,0 +1,2 @@
+<?php
+require_once 'includes/functions.php';require_once 'includes/auth.php';require_login();if($_SERVER['REQUEST_METHOD']!=='POST'){redirect('followups.php');}$id=(int)($_POST['id']??0);$q=$conn->prepare("UPDATE followups SET status='Done' WHERE id=?");$q->bind_param('i',$id);$q->execute();flash('Follow-up marked as done.');redirect('followups.php');
