@@ -1,6 +1,13 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Redirect all HTTP traffic to HTTPS after the domain SSL certificate is active.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # Never expose private configuration, database dumps, environment files or project metadata.
 <FilesMatch "^(?:config(?:\.local)?\.php|database\.sql|\.env(?:\..*)?|README(?:\..*)?|composer\.(?:json|lock)|.*\.(?:log|sql|bak|old))$">
   Require all denied
