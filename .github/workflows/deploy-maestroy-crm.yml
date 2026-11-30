@@ -13,9 +13,9 @@ jobs:
       - name: Deploy CRM to Maestroy document root
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ftpupload.net
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
+          password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
           server-dir: /htdocs/maestroy.kesug.com/
           local-dir: ./crm/
           protocol: ftp
