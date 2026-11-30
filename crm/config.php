@@ -1,12 +1,13 @@
 <?php
-// Update these four values after creating the database in InfinityFree/phpMyAdmin.
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'dodoma_furniture_crm');
+// Local hosting credentials are stored in config.local.php and are never committed.
+if (!is_file(__DIR__ . '/config.local.php')) {
+    header('Location: setup.php');
+    exit;
+}
+require_once __DIR__ . '/config.local.php';
 
 define('APP_NAME', 'Dodoma Furniture CRM');
-define('BASE_URL', '/'); // CRM is intended to run at https://maestroy.kesug.com/
+define('BASE_URL', '/');
 date_default_timezone_set('Africa/Dar_es_Salaam');
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -21,5 +22,5 @@ try {
 } catch (Throwable $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    exit('Database connection failed. Check the database settings in config.php.');
+    exit('Database connection failed. Please verify the hosting database details in config.local.php.');
 }
