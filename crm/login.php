@@ -1,0 +1,11 @@
+<?php
+require_once 'includes/functions.php'; csrf_check();
+if(!empty($_SESSION['user_id'])){header('Location: dashboard.php');exit;}
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){
+ $username=trim($_POST['username']??'');$password=$_POST['password']??'';
+ $q=$conn->prepare('SELECT id,full_name,username,password,role FROM users WHERE username=? LIMIT 1');$q->bind_param('s',$username);$q->execute();$u=$q->get_result()->fetch_assoc();
+ if($u && password_verify($password,$u['password'])){session_regenerate_id(true);$_SESSION['user_id']=$u['id'];$_SESSION['full_name']=$u['full_name'];$_SESSION['username']=$u['username'];$_SESSION['role']=$u['role'];header('Location: dashboard.php');exit;}
+ $error='Incorrect username or password.';
+}
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Dodoma Furniture CRM</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="assets/css/style.css" rel="stylesheet"></head><body class="d-flex align-items-center justify-content-center min-vh-100"><div class="panel" style="width:min(430px,92vw)"><div class="text-center mb-4"><div class="stat-icon mx-auto mb-3">▣</div><h2 class="mb-1">Dodoma Furniture CRM</h2><p class="subtext">Sign in to manage customer relationships</p></div><?php if($error):?><div class="alert alert-danger"><?=e($error)?></div><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><label class="form-label">Username</label><input class="form-control mb-3" name="username" required autocomplete="username"><label class="form-label">Password</label><input class="form-control mb-4" type="password" name="password" required autocomplete="current-password"><button class="btn btn-primary w-100 py-2">Sign in</button></form><p class="small text-muted mt-3 mb-0">Initial account: admin / admin123. Change the password after first login.</p></div></body></html>
