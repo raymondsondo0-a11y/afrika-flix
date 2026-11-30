@@ -1,10 +1,13 @@
 <?php
-// Private database credentials are created by setup.php and excluded from Git deployments.
+// Load the database credentials already saved on the server.
+// This file is private and must never be committed to GitHub.
 $localConfig = __DIR__ . '/config.local.php';
+
 if (!is_file($localConfig)) {
-    header('Location: setup.php', true, 302);
-    exit;
+    http_response_code(503);
+    exit('Saved database configuration was not found on the server. Please contact the administrator.');
 }
+
 require_once $localConfig;
 
 define('APP_NAME', 'Dodoma Furniture CRM');
@@ -30,5 +33,5 @@ try {
 } catch (Throwable $e) {
     error_log('CRM database connection failed: ' . $e->getMessage());
     http_response_code(503);
-    exit('Database connection failed. Check the saved settings in setup.php or contact the administrator.');
+    exit('Database connection failed. The saved database settings could not connect. Please contact the administrator.');
 }
