@@ -1,5 +1,7 @@
 name: Replace Maestroy website with Dodoma Furniture CRM
 
+# Re-deployment trigger: sync the CRM branch to the InfinityFree document root.
+
 on:
   push:
     branches:
