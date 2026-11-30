@@ -1,6 +1,9 @@
 name: Replace Maestroy website with Dodoma Furniture CRM
 
 on:
+  push:
+    branches:
+      - dodoma-furniture-crm
   workflow_dispatch:
 
 jobs:
