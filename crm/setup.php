@@ -1,12 +1,27 @@
 <?php
 // First-run installer. It stores credentials locally and creates the database tables.
+// Use a session-bound CSRF token to prevent remote first-run installation attempts.
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','samesite'=>'Lax']);
+    session_start();
+}
 $installed = is_file(__DIR__ . '/config.local.php');
+if ($installed && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: login.php');
+    exit;
+}
+if (empty($_SESSION['setup_csrf'])) $_SESSION['setup_csrf'] = bin2hex(random_bytes(32));
 $error = '';
 $success = '';
 
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
+    if (!hash_equals($_SESSION['setup_csrf'] ?? '', $_POST['setup_csrf'] ?? '')) {
+        http_response_code(419);
+        exit('Invalid setup request. Refresh the page and try again.');
+    }
     $host = trim($_POST['db_host'] ?? '');
     $name = trim($_POST['db_name'] ?? '');
     $user = trim($_POST['db_user'] ?? '');
@@ -93,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$installed) {
             $db->close();
         } catch (Throwable $e) {
             error_log('CRM setup: ' . $e->getMessage());
-            $error = 'Setup failed: ' . h($e->getMessage()) . ' Check the MySQL host, database name, username and password.';
+            $error = 'Setup failed. Check the MySQL hostname, database name, username and password, then try again. Details have been saved to the server error log.';
         }
     }
 }
@@ -120,6 +135,7 @@ body{min-height:100vh;background:radial-gradient(circle at 15% 10%,#263852 0,tra
 <?php if($error): ?><div class="alert alert-danger"><?= $error ?></div><?php endif; ?>
 <?php if($success): ?><div class="alert alert-success"><?= h($success) ?> <a href="login.php" class="alert-link">Continue to sign in</a>.</div><?php endif; ?>
 <form method="post" autocomplete="off">
+<input type="hidden" name="setup_csrf" value="<?= h($_SESSION['setup_csrf']) ?>">
 <div class="section-label mb-3">InfinityFree MySQL details</div>
 <div class="row g-3">
 <div class="col-md-6"><label class="form-label">MySQL Hostname</label><input class="form-control" name="db_host" placeholder="sqlXXX.infinityfree.com" required></div>
