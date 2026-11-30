@@ -1,8 +1,8 @@
 <?php
 // Local hosting credentials are stored in config.local.php and are never committed.
 if (!is_file(__DIR__ . '/config.local.php')) {
-    header('Location: setup.php');
-    exit;
+    http_response_code(503);
+    exit('CRM database configuration is missing. Contact the site administrator.');
 }
 require_once __DIR__ . '/config.local.php';
 
