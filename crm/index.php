@@ -1,0 +1,1 @@
+<?php require_once 'config.php'; header('Location: '.BASE_URL.(empty($_SESSION['user_id'])?'login.php':'dashboard.php')); exit;
