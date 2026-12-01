@@ -1,4 +1,4 @@
-name: Replace Maestroy website with Dodoma Furniture CRM
+name: Deploy Strategic CRM to Primonizer
 
 on:
   push:
@@ -13,13 +13,13 @@ jobs:
       - name: Checkout CRM source
         uses: actions/checkout@v4
 
-      - name: Deploy CRM to Maestroy document root
+      - name: Deploy CRM to Primonizer document root
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.INFINITYFREE_FTP_USERNAME }}
           password: ${{ secrets.INFINITYFREE_FTP_PASSWORD }}
-          server-dir: /maestroy.kesug.com/htdocs/
+          server-dir: /primonizer.kesug.com/htdocs/
           local-dir: ./crm/
           protocol: ftp
           port: 21
